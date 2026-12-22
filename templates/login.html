@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚛</text></svg>">
+<title>Gestion Camions — تسجيل الدخول</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="login-body">
+<div class="login-shell">
+  <div class="login-brand">
+    <div class="login-brand-icon">🚛</div>
+    <h2>تسيير الشاحنات<br>Gestion Camions</h2>
+    <p>متابعة الأسطول • المهام • المصاريف • الفواتير<br>Suivi du parc • Missions • Dépenses • Factures</p>
+    <ul>
+      <li>✓ كشف شهري مفصّل — Relevé mensuel</li>
+      <li>✓ العربية / Français</li>
+      <li>✓ تنبيهات الوثائق — Alertes documents</li>
+    </ul>
+  </div>
+  <div class="login-side">
+    <button id="langToggle" class="lang-btn login-lang">Français</button>
+    <form class="login-card" method="post">
+      <div class="brand-icon big">🚛</div>
+      <h1 id="t">تسيير الشاحنات</h1>
+      <p id="s" class="muted">أدخل كلمة مرور المكتب</p>
+      {% if erreur %}<p class="error">{{ erreur }}</p>{% endif %}
+      <input type="password" name="password" id="pw" placeholder="كلمة المرور" required autofocus>
+      <button class="btn btn-primary btn-block" id="b">تسجيل الدخول</button>
+      <p class="muted small">المكتب — Bureau</p>
+    </form>
+  </div>
+</div>
+<script>
+let ar=true;
+
+const dict={t:["Gestion Camions","تسيير الشاحنات"],s:["Entrez le mot de passe du bureau","أدخل كلمة مرور المكتب"],b:["Se connecter","تسجيل الدخول"]};
+const btn=document.getElementById('langToggle');
+btn.onclick=()=>{
+  ar=!ar; document.documentElement.lang=ar?'ar':'fr'; document.documentElement.dir=ar?'rtl':'ltr';
+  btn.textContent=ar?'Français':'العربية';
+  for(const k in dict) document.getElementById(k).textContent=dict[k][ar?1:0];
+  document.getElementById('pw').placeholder=ar?'كلمة المرور':'Mot de passe';
+};
+</script>
+</body>
+</html>

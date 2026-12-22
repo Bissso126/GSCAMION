@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🚛</text></svg>">
+<title>Gestion Camions — تسيير الشاحنات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||(window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar no-print">
+  <div class="top-start">
+    <button id="collapseBtn" class="tool-btn" title="Menu"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div class="logo"><span class="logo-mark"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span class="logo-text" data-i18n="appTitle">تسيير الشاحنات</span></div>
+  </div>
+  <div class="global-search">
+    <span class="gs-icon"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span>
+    <input id="globalSearch" autocomplete="off">
+    <div id="globalResults" class="gs-results hidden"></div>
+  </div>
+  <div class="top-end">
+    <button id="themeToggle" class="tool-btn" title="Dark / Light" aria-label="Basculer le thème sombre" aria-pressed="false"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
+    <button id="langToggle" class="lang-btn">Français</button>
+    <details class="user-menu">
+      <summary><span class="avatar">A</span><span class="user-name">Admin</span><span class="caret">▾</span></summary>
+      <div class="user-dropdown">
+        <form method="post" action="/logout"><button class="dd-item" data-i18n="logout">تسجيل الخروج</button></form>
+      </div>
+    </details>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="sidebar no-print">
+    <nav id="nav">
+      <div class="nav-group" data-i18n="grpMain">الرئيسية</div>
+      <button class="nav-btn active" data-view="dashboard"><span class="ni g1"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg></span><span class="nav-label" data-i18n="navDashboard">لوحة القيادة</span></button>
+      <button class="nav-btn" data-view="missions"><span class="ni g2"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg></span><span class="nav-label" data-i18n="missions">المهام</span></button>
+      <div class="nav-group" data-i18n="grpPark">الأسطول</div>
+      <button class="nav-btn" data-view="camions"><span class="ni g3"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></span><span class="nav-label" data-i18n="camions">الشاحنات</span></button>
+      <button class="nav-btn" data-view="chauffeurs"><span class="ni g4"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span><span class="nav-label" data-i18n="chauffeurs">السائقون</span></button>
+      <div class="nav-group" data-i18n="grpManage">التسيير</div>
+      <button class="nav-btn" data-view="clients"><span class="ni g5"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="nav-label" data-i18n="clients">الزبائن</span></button>
+      <button class="nav-btn" data-view="depenses"><span class="ni g6"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg></span><span class="nav-label" data-i18n="depenses">المصاريف</span></button>
+      <button class="nav-btn" data-view="factures"><span class="ni g7"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M16 13H8M16 17H8"/></svg></span><span class="nav-label" data-i18n="factures">الفواتير</span></button>
+      <button class="nav-btn" data-view="parametres"><span class="ni g9"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></span><span class="nav-label" data-i18n="parametres">الإعدادات</span></button>
+      <div class="nav-group" data-i18n="grpReports">التقارير</div>
+      <button class="nav-btn nav-releve" data-view="releve"><span class="ni g8"><svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span><span class="nav-label" data-i18n="navReleve">كشف الشهر</span></button>
+    </nav>
+  </aside>
+
+  <main class="main">
+    <div class="crumbs no-print"><span data-i18n="dashboard">لوحة القيادة</span><span class="sep">›</span><strong id="viewTitle">لوحة القيادة</strong></div>
+
+    <section id="view-dashboard" class="view">
+      <div class="welcome card-lite">
+        <div class="welcome-avatar"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg></div>
+        <div><h2 id="greetingText">مرحبًا بعودتك</h2><p id="greetingDate" class="muted"></p></div>
+        <button id="releveBtn" class="btn btn-primary">📅 <span data-i18n="releveMois">كشف الشهر</span></button>
+      </div>
+      <div class="card apps-card"><div class="apps-search"><svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><input id="appsSearch"></div><div id="appsGrid" class="apps-grid"></div><div id="appsEmpty" class="apps-empty hidden"></div></div>
+      <div class="kpi-grid" id="kpis"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="alerts">⚠ تنبيهات الوثائق</h2></div>
+          <div id="alertsList"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2 data-i18n="depByType">⛽ المصاريف حسب النوع</h2></div>
+          <div id="depChart"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h2 data-i18n="recentMissions">أحدث المهام</h2>
+        <button class="btn btn-ghost btn-sm" data-goto="missions" data-i18n="seeAll">عرض الكل</button></div>
+        <div class="table-wrap"><table><thead id="recentHead"></thead><tbody id="recentBody"></tbody></table></div>
+      </div>
+    </section>
+
+    <section id="view-camions" class="view hidden"></section>
+    <section id="view-chauffeurs" class="view hidden"></section>
+    <section id="view-clients" class="view hidden"></section>
+    <section id="view-missions" class="view hidden"></section>
+    <section id="view-depenses" class="view hidden"></section>
+    <section id="view-factures" class="view hidden"></section>
+
+    <section id="view-parametres" class="view hidden">
+      <div class="card">
+        <div class="card-head"><h2>⚙️ <span data-i18n="parametres">الإعدادات</span></h2></div>
+        <p class="muted" style="margin-top:0" data-i18n="paramHelp">Ces informations sont imprimées automatiquement sur les factures.</p>
+        <form id="paramForm"><div class="form-grid">
+          <label class="full"><span data-fl="raison_sociale"></span><input id="param-raison_sociale"></label>
+          <label class="full"><span data-fl="adresse"></span><input id="param-adresse"></label>
+          <label><span data-fl="telephone"></span><input id="param-telephone" dir="ltr"></label>
+          <label><span data-fl="email"></span><input id="param-email" dir="ltr"></label>
+          <label><span data-fl="rc"></span><input id="param-rc" dir="ltr"></label>
+          <label><span data-fl="nif"></span><input id="param-nif" dir="ltr"></label>
+          <label><span data-fl="nis"></span><input id="param-nis" dir="ltr"></label>
+          <label><span data-fl="taux_tva"></span><input id="param-taux_tva" type="number" step="any"></label>
+          <label class="full"><span data-fl="rib"></span><input id="param-rib" dir="ltr"></label>
+          <label class="full"><span data-fl="pied_facture"></span><textarea id="param-pied_facture" rows="3"></textarea></label>
+        </div>
+        <div class="modal-actions" style="border-top:0"><button type="submit" class="btn btn-primary"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> <span data-i18n="save">حفظ</span></button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-releve" class="view hidden">
+      <div class="card no-print">
+        <div class="releve-bar">
+          <label><span data-i18n="chooseMonth">اختر الشهر</span><input type="month" id="releveMonth"></label>
+          <button id="releveGenerate" class="btn btn-primary" data-i18n="generate">إنشاء الكشف</button>
+          <button id="relevePrint" class="btn btn-ghost"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> <span data-i18n="print">طباعة</span></button>
+        </div>
+      </div>
+      <div id="releveReport"></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden no-print" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head"><h2 id="modalTitle"></h2><button type="button" id="modalClose" class="icon-btn" aria-label="Fermer">✕</button></div>
+    <form id="modalForm"><div id="formFields" class="form-grid"></div>
+      <div class="modal-actions">
+        <button type="button" id="cancelBtn" class="btn btn-ghost" data-i18n="cancel">إلغاء</button>
+        <button type="submit" class="btn btn-primary" data-i18n="save">حفظ</button>
+      </div>
+    </form>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
