@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: gestion-camions
+    name: gscamion
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
